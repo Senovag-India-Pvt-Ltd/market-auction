@@ -1277,6 +1277,25 @@ public class LotGroupageService {
         );
     }
 
+    /**
+     * Incentive / bonus Automatic mode: the farmer's weighed lots of the auction date from lot groupage in any market,
+     * as [{allottedLotId, marketId, marketName}]. Empty when the date or FRUITS ID is missing.
+     */
+    public List<Map<String, Object>> getAllottedLotsForFarmerInAnyMarket(LotStatusSeedMarketRequest request) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        if (request == null || request.getAuctionDate() == null || request.getFruitsId() == null || request.getFruitsId().isBlank()) {
+            return out;
+        }
+        for (Object[] row : lotGroupageRepository.getAllottedLotsForFarmerInAnyMarket(request.getAuctionDate(), request.getFruitsId().trim())) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("allottedLotId", Util.objectToInteger(row[0]));
+            m.put("marketId", Util.objectToInteger(row[1]));
+            m.put("marketName", Util.objectToString(row[2]));
+            out.add(m);
+        }
+        return out;
+    }
+
 
     public ResponseEntity<?> getReelingLotNumberDetails() {
 

@@ -116,6 +116,14 @@ public class LotGroupageController {
         return ResponseEntity.ok(rw);
     }
 
+    /** Incentive / bonus Automatic mode: the farmer's lots of the auction date in any market, with the market. */
+    @PostMapping("/getAllottedLotsForFarmerInAnyMarket")
+    public ResponseEntity<?> getAllottedLotsForFarmerInAnyMarket(@RequestBody LotStatusSeedMarketRequest request) {
+        ResponseWrapper rw = ResponseWrapper.createWrapper(List.class);
+        rw.setContent(lotGroupageService.getAllottedLotsForFarmerInAnyMarket(request));
+        return ResponseEntity.ok(rw);
+    }
+
 //    @PostMapping("/getFitnessCertificateDetails")
 //    public ResponseEntity<?> getLotDisposalDetails(@RequestParam String fruitsId,@RequestParam Long  fitnessCertificateId){
 //

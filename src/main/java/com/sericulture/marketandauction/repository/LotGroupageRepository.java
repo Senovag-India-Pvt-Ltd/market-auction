@@ -624,6 +624,29 @@ public interface LotGroupageRepository extends PagingAndSortingRepository<LotGro
             @Param("fruitsId") String fruitsId
     );
 
+    /**
+     * Incentive / bonus (Automatic mode): the farmer's lots of the auction date from lot groupage in ANY market, with
+     * the market, so an officer of another market or a TSC can pick the farmer's lot. Same conditions as
+     * getLotDistributeResponseForInvoiceAndBonusScheme (weighed lot, active farmer and auction), so every lot listed
+     * also returns its details. 0 allotted_lot_id, 1 market_id, 2 market_name
+     */
+    @Query(nativeQuery = true, value = """
+    SELECT DISTINCT lg.allotted_lot_id, l.market_id, mm.market_name
+    FROM lot_groupage lg
+    INNER JOIN lot l ON l.lot_id = lg.lot_id
+    INNER JOIN market_auction ma ON ma.market_auction_id = l.market_auction_id AND ma.active = 1
+    INNER JOIN FARMER f ON f.FARMER_ID = ma.farmer_id AND f.ACTIVE = 1
+    LEFT JOIN market_master mm ON mm.market_master_id = l.market_id
+    WHERE lg.auction_date = :auctionDate
+      AND lg.fruits_id = :fruitsId
+      AND l.status = 'weighmentcompleted'
+    ORDER BY mm.market_name, lg.allotted_lot_id
+""")
+    List<Object[]> getAllottedLotsForFarmerInAnyMarket(
+            @Param("auctionDate") LocalDate auctionDate,
+            @Param("fruitsId") String fruitsId
+    );
+
     @Query(
             nativeQuery = true,
             value = """
